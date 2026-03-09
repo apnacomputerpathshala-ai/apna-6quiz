@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Apna Computer Pathshala - Search Engine Mega Test</title>
+    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-database-compat.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap');
+        
+        :root { --primary: #0d47a1; --accent: #ffc107; --bg: #f0f9ff; }
+        body { font-family: 'Poppins', sans-serif; background: var(--bg); margin: 0; padding: 0; text-align: center; color: #2c3e50; }
+        
+        .header-section { background: var(--primary); color: white; padding: 40px 10px 30px; border-bottom: 6px solid var(--accent); }
+        .logo-circle { height: 90px; width: 90px; background-image: url('https://cdn-icons-png.flaticon.com/512/3067/3067451.png'); background-size: 70%; background-position: center; background-repeat: no-repeat; border-radius: 50%; margin: 0 auto 15px; border: 4px solid white; background-color: white; box-shadow: 0 4px 15px rgba(0,0,0,0.3); }
+        
+        .container { max-width: 550px; margin: -30px auto 40px; background: white; border-radius: 20px; padding: 30px; box-shadow: 0 10px 30px rgba(0,0,0,0.15); position: relative; z-index: 10; text-align: left; }
+        
+        input { width: 93%; padding: 15px; border-radius: 12px; border: 2px solid #cbd5e0; font-size: 16px; margin-bottom: 25px; outline: none; }
+        .btn { width: 100%; background: var(--primary); color: white; padding: 16px; border: none; border-radius: 12px; font-weight: 700; cursor: pointer; font-size: 18px; margin-bottom: 12px; transition: 0.3s; }
+        .btn-wa { background: #25D366 !important; }
+        .btn-cert { background: #d4af37 !important; }
+        
+        .option { display: block; padding: 18px; margin: 15px 0; border: 2px solid #edf2f7; border-radius: 15px; cursor: pointer; background: #fff; font-weight: 500; }
+        .option.selected { background: #e0f2fe; border-color: var(--primary); color: var(--primary); font-weight: 700; }
+        
+        .p-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin-top: 20px; }
+        .p-btn { width: 40px; height: 40px; border: 1px solid #cbd5e0; background: white; border-radius: 10px; font-weight: 700; }
+        .p-btn.done { background: #48bb78; color: white; border: none; }
+        .p-btn.skipped { background: #f56565; color: white; border: none; }
+        .p-btn.active { border: 3px solid var(--primary); }
+        
+        .copyright-text { margin-top: 35px; font-size: 13px; color: var(--primary); text-align: center; line-height: 1.8; font-weight: 600; }
+        
+        #answer-key { display:none; margin-top:30px; text-align: left; max-height: 400px; overflow-y: auto; background: #f8fafc; padding: 15px; border-radius: 10px; }
+        .ans-item { padding: 15px; border-bottom: 1px solid #e2e8f0; margin-bottom: 10px; font-size: 14px; }
+        .correct { color: #38a169; font-weight: 700; }
+        .wrong { color: #e53e3e; font-weight: 700; }
+    </style>
+</head>
+<body>
+
+<div class="header-section">
+    <div class="logo-circle"></div>
+    <h1>APNA COMPUTER PATHSHALA</h1>
+    <p>Online Search Engines Mega Mock Test</p>
+</div>
+
+<div class="container" id="box">
+    <div id="intro" style="text-align: center;">
+        <h2 style="color: var(--primary);">नमस्ते! 👋</h2>
+        <div style="background: #e0f2fe; padding: 18px; border-radius: 15px; border-left: 6px solid var(--primary); margin-bottom: 25px; text-align: left;">
+            <b>🌟 संदेश:</b><br>
+            "मेहनत का फल मीठा होता है। सर्च इंजन के इस टेस्ट को अच्छे से हल करें!" <br>
+            — <i>Arjun Sir & Ganesh Sir</i>
+        </div>
+        
+        <div style="background: #fffaf0; padding: 18px; border-radius: 15px; border-left: 6px solid #ed8936; margin-bottom: 25px; text-align: left; font-size: 14px;">
+            <b>📝 निर्देश:</b><br>
+            • समय: <b>15 मिनट</b> | प्रश्न: <b>25</b><br>
+            • <span style="color:#f56565;">लाल डिब्बा:</span> स्किप किया गया<br>
+            • <span style="color:#48bb78;">हरा डिब्बा:</span> हल किया गया
+        </div>
+
+        <input type="text" id="s-name" placeholder="अपना पूरा नाम लिखें">
+        <button class="btn" onclick="start()">स्टार्ट मेगा टेस्ट</button>
+        <div class="copyright-text">
+            © 2026 Apna Computer Pathshala | Suraj Kumar
+        </div>
+    </div>
+
+    <div id="quiz" style="display:none;">
+        <div style="display:flex; justify-content:space-between; font-weight:700; margin-bottom:20px;">
+            <span id="q-count">सवाल 1/25</span>
+            <span id="timer" style="color:#e53e3e;">⏱ 15:00</span>
+        </div>
+        <div id="q-text" style="font-size:19px; font-weight:600; margin-bottom:20px;"></div>
+        <div id="options-div"></div>
+        <div style="display: flex; gap: 15px; margin-top: 25px;">
+            <button class="btn" style="background:#edf2f7; color:#4a5568; flex:1;" onclick="prev()">Previous</button>
+            <button class="btn" style="flex:1;" onclick="next()">Save & Next</button>
+        </div>
+        <div style="margin-top:40px; padding:20px; background:#f8fafc; border-radius:15px;">
+            <p style="font-weight:700; margin-bottom:15px; color:#718096; font-size:12px;">QUESTION PALETTE</p>
+            <div class="p-grid" id="palette"></div>
+            <button class="btn" style="background:#e53e3e; margin-top:25px;" onclick="finish()">Final Submit</button>
+        </div>
+    </div>
+
+    <div id="result-box" style="display:none; text-align: center;">
+        <h2 style="color:#48bb78;">टेस्ट सबमिट हो गया! ✅</h2>
+        <div id="score-display" style="font-size:45px; font-weight:800; color:var(--primary); margin:20px 0;"></div>
+        <p id="time-taken-display" style="font-weight:700; color: #4a5568;"></p>
+        
+        <button class="btn btn-cert" onclick="downloadCertificate()">सर्टिफिकेट डाउनलोड करें 🎓</button>
+        <button class="btn btn-wa" onclick="shareWA()">WhatsApp पर स्कोर भेजें 📲</button>
+        <button class="btn" style="background:#48bb78;" onclick="showAnswers()">Check Answer Key</button>
+        <button class="btn" style="background:#4a5568;" onclick="location.reload()">दोबारा टेस्ट दें</button>
+        
+        <div id="answer-key"></div>
+        
+        <div class="copyright-text">
+            © 2026 Apna Computer Pathshala | Suraj Kumar
+        </div>
+    </div>
+</div>
+
+<script>
+    const firebaseConfig = { databaseURL: "https://apnapathshala-73-default-rtdb.firebaseio.com" };
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.database();
+
+    const questions = [
+        { q: "Search Engine का मुख्य कार्य क्या है?", a: ["वेबसाइट बनाना", "मोबाइल ऐप्स को रैंक करना", "इंटरनेट पर जानकारी खोजने में मदद करना", "कंप्यूटर को वायरस से सुरक्षित रखना"], c: 2 },
+        { q: "इनमें से कौन एक लोकप्रिय Search Engine है?", a: ["Facebook", "Google", "Excel", "Windows"], c: 1 },
+        { q: "वेबसाइटों को स्कैन करने की प्रक्रिया क्या कहलाती है?", a: ["Filtering", "Indexing", "Crawling", "Ranking"], c: 2 },
+        { q: "एक ही Query के लिए दो लोगों को अलग परिणाम क्यों मिलते हैं?", a: ["स्क्रीन का आकार अलग होता है", "Keyboard अलग होता है", "Location और Search History", "Browser थीम"], c: 2 },
+        { q: "कौन सा Google Feature समाचार खोजने में मदद करता है?", a: ["Google Maps", "Google News Tab", "Gmail", "Google Forms"], c: 1 },
+        { q: "किसी चित्र की असली जानकारी जानने के लिए कौन सा Tool काम आता है?", a: ["Google Translate", "Google Slides", "Reverse Image Search", "Google Calendar"], c: 2 },
+        { q: "इनमें से कौन सी वेबसाइट Copyright-Free Images देती है?", a: ["Netflix", "Amazon", "Unsplash", "Wikipedia"], c: 2 },
+        { q: "किसी Phrase को Quotes (\" \") में लिखने से क्या होता है?", a: ["केवल Images मिलती हैं", "Exact Phrase के लिए Search होता है", "Duplicates हटते हैं", "Text Highlight होता है"], c: 1 },
+        { q: "कौन सा Search Operator किसी शब्द को Exclude (बाहर) करता है?", a: ["+", "#", "-", "/"], c: 2 },
+        { q: "Site: Operator का उपयोग किस लिए होता है?", a: ["वेबसाइट खोलने के लिए", "किसी विशेष साइट से परिणाम खोजने के लिए", "पेज सेव करने के लिए", "इंटरनेट स्पीड चेक करने के लिए"], c: 1 },
+        { q: "Search Engines अरबों Webpages को क्या करते हैं?", a: ["Delete", "Index", "Hide", "Copy"], c: 1 },
+        { q: "इनमें से कौन सा सर्च इंजन 'Privacy' पर केंद्रित है और ट्रैकिंग नहीं करता?", a: ["Bing", "Yandex", "Duckduckgo", "Google"], c: 2 },
+        { q: "सर्च इंजन के कार्य करने के तीन चरण कौन से हैं?", a: ["Scanning, Linking, Saving", "Crawling, Indexing, Ranking", "Reading, Writing, Deleting", "Searching, Finding, Showing"], c: 1 },
+        { q: "Indexing चरण में सर्च इंजन क्या करता है?", a: ["जानकारी को स्कैन करना", "जानकारी को स्टोर और व्यवस्थित करना", "रिजल्ट को रैंक करना", "वेबसाइट डिलीट करना"], c: 1 },
+        { q: "Ranking के दौरान कौन से परिणाम पहले दिखाए जाते हैं?", a: ["सबसे पुराने", "सबसे छोटे", "सबसे Relevant (सटीक)", "सबसे महंगे"], c: 2 },
+        { q: "Bing सर्च इंजन का Microsoft के साथ एकीकरण और किस काम में बेहतर है?", a: ["Email", "Image Search", "Gaming", "Video Editing"], c: 1 },
+        { q: "Copyrighted Media का बिना अनुमति उपयोग करने से क्या हो सकता है?", a: ["इनाम मिल सकता है", "कानूनी दिक्कतें हो सकती हैं", "इंटरनेट बंद हो सकता है", "कुछ नहीं होता"], c: 1 },
+        { q: "सुरक्षित फोटो डाउनलोड करने के लिए कौन सा स्रोत फोटो में बताया गया है?", a: ["Facebook", "Instagram", "Pexels", "YouTube"], c: 2 },
+        { q: "Google पर 'Labeled For Reuse' विकल्प कहाँ मिलता है?", a: ["Gmail में", "Tools > Usage Rights में", "Settings > Theme में", "Maps में"], c: 1 },
+        { q: "Creative Commons (CC) का क्या अर्थ है?", a: ["पैसे देकर उपयोग", "कुछ शर्तों के साथ मुफ्त उपयोग", "पूरी तरह प्रतिबंधित", "केवल विज्ञापन"], c: 1 },
+        { q: "Search Operators क्या होते हैं?", a: ["सॉफ्टवेयर", "छोटे Symbols या शब्द जो सर्च को सटीक बनाते हैं", "वायरस", "हार्डवेयर डिवाइस"], c: 1 },
+        { q: "Minus (-) ऑपरेटर का उदाहरण कौन सा है?", a: ["Apple +Fruit", "Apple -Fruit", "Apple *Fruit", "Apple /Fruit"], c: 1 },
+        { q: "स्थानीय परिणामों के लिए Google में कौन सा फ़िल्टर उपयोग करते हैं?", a: ["Date", "Location", "Source", "Color"], c: 1 },
+        { q: "Fair Use का उपयोग मुख्य रूप से किस लिए किया जाता है?", a: ["व्यापार", "शिक्षा या टिप्पणी", "फिल्म चोरी", "हैकिंग"], c: 1 },
+        { q: "Crawling का कार्य कौन करता है?", a: ["Humans", "Bots", "Cables", "Monitors"], c: 1 }
+    ];
+
+    let curr = 0, sName = "", answers = new Array(questions.length).fill(null), visited = new Array(questions.length).fill(false);
+    let timeLeft = 900, startTime = null, finalScore = 0, timerInterval = null;
+
+    function start() {
+        sName = document.getElementById('s-name').value;
+        if(!sName) return alert("कृपया नाम लिखें!");
+        startTime = Date.now();
+        document.getElementById('intro').style.display = 'none';
+        document.getElementById('quiz').style.display = 'block';
+        showQ();
+        timerInterval = setInterval(() => {
+            if(timeLeft <= 0) { clearInterval(timerInterval); finish(true); return; }
+            timeLeft--;
+            let m = Math.floor(timeLeft/60), s = timeLeft%60;
+            document.getElementById('timer').innerText = `⏱ ${m}:${s<10?'0':''}${s}`;
+        }, 1000);
+    }
+
+    function showQ() {
+        visited[curr] = true;
+        const q = questions[curr];
+        const prefixes = ['A', 'B', 'C', 'D'];
+        document.getElementById('q-text').innerText = `${curr+1}. ${q.q}`;
+        document.getElementById('q-count').innerText = `सवाल ${curr+1}/${questions.length}`;
+        const div = document.getElementById('options-div');
+        div.innerHTML = '';
+        q.a.forEach((o, i) => {
+            const optDiv = document.createElement('div');
+            optDiv.className = `option ${answers[curr] === i ? 'selected' : ''}`;
+            optDiv.innerHTML = `<span style="font-weight:bold; color:#0d47a1;">${prefixes[i]}.</span> ${o}`;
+            optDiv.onclick = () => { answers[curr] = i; showQ(); };
+            div.appendChild(optDiv);
+        });
+        updatePalette();
+    }
+
+    function next() { if(curr < questions.length - 1) { curr++; showQ(); } }
+    function prev() { if(curr > 0) { curr--; showQ(); } }
+
+    function updatePalette() {
+        const p = document.getElementById('palette');
+        p.innerHTML = "";
+        questions.forEach((_, i) => {
+            let statusClass = "";
+            if(answers[i] !== null) statusClass = "done";
+            else if(visited[i]) statusClass = "skipped";
+            p.innerHTML += `<button class="p-btn ${statusClass} ${i===curr?'active':''}" onclick="curr=${i};showQ()">${i+1}</button>`;
+        });
+    }
+
+    function finish(auto = false) {
+        if(!auto && !confirm("क्या आप फाइनल सबमिट करना चाहते हैं?")) return;
+        clearInterval(timerInterval);
+        finalScore = 0;
+        answers.forEach((ans, i) => { if(ans === questions[i].c) finalScore++; });
+        const durationMs = Date.now() - startTime;
+        const mins = Math.floor(durationMs / 60000), secs = Math.floor((durationMs % 60000) / 1000);
+        db.ref(`quizzes/${new Date().toISOString().split('T')[0]}/${sName}`).set({ name: sName, score: finalScore, time: `${mins}m ${secs}s` });
+        document.getElementById('quiz').style.display = 'none';
+        document.getElementById('result-box').style.display = 'block';
+        document.getElementById('score-display').innerText = `${finalScore} / ${questions.length}`;
+        document.getElementById('time-taken-display').innerText = `समय लगा: ${mins} मि ${secs} से`;
+    }
+
+    function shareWA() {
+        const msg = `नमस्ते सूरज सर, मैं ${sName} हूँ। मेरा 'Apna Computer Pathshala' सर्च इंजन मेगा टेस्ट स्कोर ${finalScore}/25 रहा।`;
+        window.open(`https://wa.me/917320984915?text=${encodeURIComponent(msg)}`);
+    }
+
+    function downloadCertificate() {
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF({ orientation: 'landscape' });
+        doc.setFillColor(224, 242, 254); doc.rect(0, 0, 297, 210, 'F');
+        doc.setDrawColor(218, 165, 32); doc.setLineWidth(5); doc.rect(5, 5, 287, 200);
+        doc.setDrawColor(13, 71, 161); doc.setLineWidth(1); doc.rect(10, 10, 277, 190);
+        doc.setFont("helvetica", "bold");
+        doc.setFontSize(38); doc.setTextColor(13, 71, 161);
+        doc.text("APNA COMPUTER PATHSHALA", 148, 45, { align: "center" });
+        doc.setFontSize(20); doc.setTextColor(100);
+        doc.text("COMPLETION CERTIFICATE", 148, 60, { align: "center" });
+        doc.setFontSize(22); doc.setTextColor(0);
+        doc.text("This certifies that", 148, 90, { align: "center" });
+        doc.setFontSize(34); doc.setTextColor(211, 47, 47);
+        doc.text(sName.toUpperCase(), 148, 115, { align: "center" });
+        doc.setFontSize(18); doc.setTextColor(44, 62, 80);
+        doc.text(`Cleared the 'Search Engine' Mega Test with ${finalScore}/25`, 148, 140, { align: "center" });
+        doc.setFontSize(13); doc.setTextColor(13, 71, 161);
+        doc.text("© 2026 Apna Computer Pathshala | Suraj Kumar", 148, 178, { align: "center" });
+        doc.setFontSize(14); doc.setTextColor(0);
+        doc.text(`Date: ${new Date().toLocaleDateString()}`, 40, 192);
+        doc.text("Authorized by: Suraj Kumar", 220, 192);
+        doc.save(`${sName}_Certificate.pdf`);
+    }
+
+    function showAnswers() {
+        const keyBox = document.getElementById('answer-key');
+        const prefixes = ['A', 'B', 'C', 'D'];
+        keyBox.innerHTML = "<h3 style='color:#0d47a1; border-bottom:2px solid #0d47a1; padding-bottom:10px; margin-top:20px;'>Correct Answer Key:</h3>";
+        questions.forEach((q, i) => {
+            const isCorrect = answers[i] === q.c;
+            const userAnsText = answers[i] !== null ? `${prefixes[answers[i]]}. ${q.a[answers[i]]}` : 'स्किप किया';
+            const correctAnsText = `${prefixes[q.c]}. ${q.a[q.c]}`;
+            keyBox.innerHTML += `<div class="ans-item"><b>Q${i+1}: ${q.q}</b><br>आपका जवाब: <span class="${isCorrect?'correct':'wrong'}">${userAnsText}</span> | सही जवाब: <span class="correct">${correctAnsText}</span></div>`;
+        });
+        keyBox.style.display = 'block';
+    }
+</script>
+</body>
+</html>
